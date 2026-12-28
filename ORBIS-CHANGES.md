@@ -649,6 +649,17 @@ rejection, and `reloaded-frame-anchor.test.ts` reproduces the throw. The functio
 start, when `toRange` throws. Met once in a full run of Orbis's end-to-end tests on macOS, in *the reading data folder
 mends itself*, and recorded there as a known issue until this.
 
+### Patch 45
+
+**In scrolled mode, the scroll after a new layout is reported** (paginator.js). A scroll that the paginator makes to
+its own anchor must not be reported as the reader's, so `#afterScroll` set a flag, `#justAnchored`, and the next scroll
+to stop cleared it and wasn't reported. When the view was at its anchor already, nothing scrolled and the flag stayed.
+A resize is enough, such as a phone's keyboard opening and closing. The reader's next scroll was then the one not
+reported: Orbis didn't save the place, and the next resize went back to the old anchor, so the page jumped to where
+the reader was before that scroll. The paginator now remembers where the anchor put the view, `#anchoredAt`, and
+reports every scroll that stops anywhere else. Orbis's end-to-end test for the place in Scrolled mode fails without
+the patch. Upstream has the same flag, as of `78914ae`.
+
 ## Patched at runtime, not here
 
 Three other files change foliate's behavior while the app runs. They stay where they are, because they are about
