@@ -660,6 +660,17 @@ the reader was before that scroll. The paginator now remembers where the anchor 
 reports every scroll that stops anywhere else. Orbis's end-to-end test for the place in Scrolled mode fails without
 the patch. Upstream has the same flag, as of `78914ae`.
 
+### Patch 46
+
+**A closed book's page is no longer observed** (paginator.js). `View.destroy()` stopped observing the body of
+`this.document`. When a tab closes, Obsidian takes the reader out of the page before the book closes. The frame's
+document is gone by then, so `this.document` was null, and the old body stayed observed for as long as the app ran.
+The browser can't deliver its last change of size to a page that's gone. It tried again on every frame, with a
+`ResizeObserver loop completed with undelivered notifications` error each time, about 60 a second. On a Mac that
+kept the main thread about 1.4% busy with no book open, against 0.02% before one was opened. The view now
+disconnects its observer, which observes nothing else. This takes the place of patch 41's change to the same line.
+Orbis's end-to-end test for a closed book fails without the patch. Upstream has the same line, as of `78914ae`.
+
 ## Patched at runtime, not here
 
 Three other files change foliate's behavior while the app runs. They stay where they are, because they are about

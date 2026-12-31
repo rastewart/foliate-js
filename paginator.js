@@ -474,8 +474,8 @@ class View {
         return this.#overlayer
     }
     destroy() {
-        // ORBIS patch 41 — a document with no body yet has nothing observed. See ORBIS-CHANGES.md.
-        if (this.document?.body) this.#observer.unobserve(this.document.body)
+        // ORBIS patch 46 — let go of the page even when its document is gone. See ORBIS-CHANGES.md.
+        this.#observer.disconnect()
     }
 }
 
